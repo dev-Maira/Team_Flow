@@ -1,5 +1,7 @@
+
 from arq import create_pool
 from arq.connections import RedisSettings
+from app.core.config import settings
 
 redis_pool = None
 
@@ -8,7 +10,7 @@ async def connect_queue():
     global redis_pool
     redis_pool = await create_pool(
         RedisSettings(
-            host="localhost",
+            host=settings.REDIS_HOST,
             port=6379,
         )
     )

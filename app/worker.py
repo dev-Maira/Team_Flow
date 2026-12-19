@@ -50,6 +50,6 @@ class WorkerSettings:
     max_tries = 3
 
     redis_settings = RedisSettings(
-        host="localhost",
-        port=6379,
-    )
+    host=settings.REDIS_HOST,
+    port=6379,
+)
