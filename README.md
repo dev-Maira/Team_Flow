@@ -70,12 +70,11 @@ Built with **FastAPI, PostgreSQL, SQLAlchemy, Redis, ARQ, and Docker**.
 TeamFlow/
 │
 ├── app/
+|   ├── api/ 
 │   ├── core/
 │   ├── db/
 │   ├── models/
-│   ├── routers/
 │   ├── schemas/
-│   ├── services/
 │   ├── worker.py
 │   └── main.py
 │
