@@ -1,4 +1,15 @@
 import pytest
+from app.core import queue
+
+
+class FakeRedisPool:
+    async def enqueue_job(self, *args, **kwargs):
+        return None
+
+
+@pytest.fixture(autouse=True)
+def mock_redis_queue(monkeypatch):
+    monkeypatch.setattr(queue, "redis_pool", FakeRedisPool())
 
 
 @pytest.mark.asyncio
