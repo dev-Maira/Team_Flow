@@ -16,5 +16,5 @@ class WebhookResponse(BaseModel):
     
 class WebhookUpdate(BaseModel):
     url: HttpUrl | None = None
-    events: list[str] | None | None 
-    is_active: bool | None = None    
+    events: list[str] | None = Field(default=None, min_length=1)
+    is_active: bool | None = None

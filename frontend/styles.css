@@ -1,0 +1,32 @@
+:root { font-family: system-ui, sans-serif; color: #202a39; background: #f3f5f8; line-height: 1.5; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { background: #24344c; color: white; display: flex; align-items: center; justify-content: space-between; padding: 1rem 5%; }
+.brand { color: white; font-size: 1.4rem; font-weight: 700; text-decoration: none; }
+main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: white; border: 1px solid #dce2ea; border-radius: 10px; padding: 1.3rem; }
+.narrow { max-width: 430px; margin: 3rem auto; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 1rem; align-items: start; }
+.content, .stack { display: grid; gap: .7rem; }
+.content { gap: 1rem; }
+h1, h2, p { margin: 0 0 .7rem; }
+h1 { font-size: 1.65rem; } h2 { font-size: 1.2rem; }
+form { display: grid; gap: .7rem; margin: 1rem 0; }
+label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 550; }
+input, select, button { font: inherit; border: 1px solid #c8d1dd; border-radius: 6px; padding: .55rem .7rem; min-width: 0; }
+button { background: #315eb4; color: white; border-color: #315eb4; cursor: pointer; }
+button:hover { filter: brightness(.94); }
+button:disabled { opacity: .6; cursor: wait; }
+.secondary, .tabs button, .workspace-button { background: #eef2f8; color: #263b5e; border-color: #d4dce7; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.tabs button.active, .workspace-button.active { background: #315eb4; color: white; }
+.row { border: 1px solid #dce2ea; border-radius: 7px; padding: .75rem; overflow-wrap: anywhere; }
+.row p, .muted { color: #586679; font-size: .88rem; margin: .2rem 0; }
+.actions, .heading, #account { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.heading { justify-content: space-between; }
+.actions { margin-top: .5rem; }
+.check { display: flex; align-items: center; gap: .4rem; }
+#message { padding: .8rem; border-radius: 6px; background: #e2f1e8; margin-bottom: 1rem; }
+#message.error { background: #ffe4e4; color: #852525; }
+@media (max-width: 720px) { .layout { grid-template-columns: 1fr; } main { margin: 1rem auto; } }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeamFlow</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="./">TeamFlow</a><div id="account"></div></header>
+  <main>
+    <div id="message" role="status" aria-live="polite" hidden></div>
+    <section id="auth" class="card narrow">
+      <h1>Welcome to TeamFlow</h1>
+      <p>Sign in or create an account to open your workspace.</p>
+      <div class="tabs"><button id="login-tab" type="button">Sign in</button><button id="register-tab" type="button">Register</button></div>
+      <form id="auth-form">
+        <label id="name-label" hidden>Name<input id="name" autocomplete="name"></label>
+        <label>Email<input id="email" type="email" autocomplete="email" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <button id="auth-submit">Sign in</button>
+      </form>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="layout">
+        <aside class="card">
+          <h2>Workspaces</h2>
+          <div id="workspace-list" class="stack"></div>
+          <form id="create-workspace"><label>New workspace<input name="name" minlength="2" maxlength="100" required></label><button>Create</button></form>
+          <form id="open-workspace"><label>Open by ID<input name="id" type="number" min="1" required></label><button class="secondary">Open</button></form>
+        </aside>
+        <div class="content">
+          <section class="card" id="workspace-panel" hidden>
+            <h1 id="workspace-title"></h1><p id="workspace-meta"></p>
+            <div class="tabs"><button data-tab="tasks">Tasks</button><button data-tab="members">Members</button><button data-tab="webhooks">Webhooks</button></div>
+            <div id="tasks-panel">
+              <form id="create-task"><label>Task title<input name="title" required></label><label>Assignee<select name="assignee" id="assignee"><option value="">Unassigned</option></select></label><button>Create task</button></form>
+              <div id="task-list" class="stack"></div>
+            </div>
+            <div id="members-panel" hidden>
+              <form id="add-member"><label>Registered user email<input name="email" type="email" required></label><button>Add member</button></form>
+              <div id="member-list" class="stack"></div>
+            </div>
+            <div id="webhooks-panel" hidden>
+              <form id="create-webhook"><label>Endpoint URL<input name="url" type="url" required></label>
+                <label class="check"><input type="checkbox" name="event" value="task.created" checked> task.created</label>
+                <label class="check"><input type="checkbox" name="event" value="task.assigned"> task.assigned</label>
+                <button>Add webhook</button>
+              </form><div id="webhook-list" class="stack"></div>
+            </div>
+          </section>
+          <section class="card"><div class="heading"><h2>Notifications</h2><button id="refresh-notifications" class="secondary">Refresh</button></div><div id="notification-list" class="stack"></div></section>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

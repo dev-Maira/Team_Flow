@@ -14,6 +14,7 @@ from app.models.workspace import WorkSpace
 from app.models.membership import MemberShip, UserRole, Status
 from app.models.webhook import Webhook
 from app.schemas.webhook import WebhookCreate,WebhookResponse,WebhookUpdate
+from app.core.webhook import validate_webhook_url
 
 router = APIRouter()
 
@@ -49,6 +50,14 @@ async def create_webhook(
     if not role:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not admin")
     
+    try:
+        await validate_webhook_url(str(webhook_data.url))
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
     webhook = Webhook(
         workspace_id=workspace.id,
         url=str(webhook_data.url),
@@ -84,6 +93,7 @@ async def get_webhook(
             select(MemberShip).where(
                 MemberShip.user_id == current_user.id,
                 MemberShip.workspace_id == workspace_id,
+                MemberShip.role == UserRole.ADMIN,
                 MemberShip.status == Status.ACTIVE,
             )
         )
@@ -162,7 +172,7 @@ async def delete_webhook(
     return {"message": "Webhook Removed Successfully"}
 
 @router.put(
-    "/{workspace_id}/tasks/{webhook_id}",
+    "/{workspace_id}/webhooks/{webhook_id}",
     response_model=WebhookResponse,
     status_code=status.HTTP_200_OK,
 )
@@ -215,9 +225,27 @@ async def update_webhook(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Webhook not found.",
-        )    
-        
+        )
+
     update_data = webhook_data.model_dump(exclude_unset=True)
+
+    if "url" in update_data and update_data["url"] is None:
+        raise HTTPException(status_code=422, detail="URL cannot be null")
+
+    if "events" in update_data and update_data["events"] is None:
+        raise HTTPException(status_code=422, detail="Events cannot be null")
+
+    if not update_data:
+        raise HTTPException(status_code=422, detail="At least one field must be updated")
+
+    if "url" in update_data:
+        try:
+            await validate_webhook_url(str(update_data["url"]))
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=str(exc),
+            ) from exc
 
     if "url" in update_data:
         webhook.url = str(update_data["url"])

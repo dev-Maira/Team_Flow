@@ -34,7 +34,15 @@ async def get_notification(
 ):
     result = await db.execute(
         select(Notification)
-        .where(Notification.user_id == current_user.id)
+        .where(
+            Notification.user_id == current_user.id,
+            Notification.workspace_id.in_(
+                select(MemberShip.workspace_id).where(
+                    MemberShip.user_id == current_user.id,
+                    MemberShip.status == Status.ACTIVE,
+                )
+            ),
+        )
         .order_by(Notification.created_at.desc())
     )
 
@@ -52,8 +60,16 @@ async def update_notification(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Notification).where(Notification.id == notification_id,
-                                   Notification.user_id == current_user.id)
+        select(Notification).where(
+            Notification.id == notification_id,
+            Notification.user_id == current_user.id,
+            Notification.workspace_id.in_(
+                select(MemberShip.workspace_id).where(
+                    MemberShip.user_id == current_user.id,
+                    MemberShip.status == Status.ACTIVE,
+                )
+            ),
+        )
     )    
     
     notification = result.scalar_one_or_none()

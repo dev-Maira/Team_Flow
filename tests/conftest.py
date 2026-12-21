@@ -1,9 +1,7 @@
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from app.main import app
-from app.db.base import Base
-from app.db.session import get_db
+from sqlalchemy.engine import make_url
 from app.core.config import settings
 import uuid
 from app.core.redis import close_redis
@@ -13,7 +11,20 @@ def generate_email():
     return f"test_{uuid.uuid4().hex}@example.com"
 
 
-TEST_DATABASE_URL = settings.DATABASE_URL.replace("/team", "/team_test")
+TEST_DATABASE_NAME = "team_test"
+test_database_url = make_url(settings.DATABASE_URL).set(database=TEST_DATABASE_NAME)
+if test_database_url.database != TEST_DATABASE_NAME:
+    raise RuntimeError("Pytest must use the dedicated team_test database")
+
+TEST_DATABASE_URL = test_database_url.render_as_string(hide_password=False)
+settings.DATABASE_URL = TEST_DATABASE_URL
+
+from app.main import app
+from app.db.base import Base
+from app.db.session import engine as app_engine, get_db
+
+if app_engine.url.database != TEST_DATABASE_NAME:
+    raise RuntimeError("The application test engine must use the team_test database")
 
 test_engine = create_async_engine(TEST_DATABASE_URL, echo=False, pool_pre_ping=True)
 

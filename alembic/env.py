@@ -14,6 +14,7 @@ from app.models.membership import MemberShip
 from app.models.task import Task
 from app.models.notification import Notification
 from app.models.webhook import Webhook
+from app.models.outbox import OutboxEvent
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

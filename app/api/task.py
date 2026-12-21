@@ -16,6 +16,7 @@ from sqlalchemy import and_
 from sqlalchemy import text
 from app.core import queue
 from app.models.webhook import Webhook
+from app.models.outbox import OutboxEvent
 router = APIRouter()
 
 
@@ -92,9 +93,7 @@ async def create_task(
         )
         db.add(notification)
 
-    await db.commit()
-
-                #Webhook
+    outbox_events = []
     result = await db.execute(
         select(Webhook).where(
             Webhook.workspace_id == workspace_id,
@@ -102,60 +101,63 @@ async def create_task(
         )
     )
 
-    webhooks = result.scalars().all()
+    active_webhooks = result.scalars().all()
 
-    webhooks = [
-        webhook for webhook in webhooks
-        if "task.created" in webhook.events
-    ]
-
-    for webhook in webhooks:
-        await queue.redis_pool.enqueue_job(
-            "send_webhook",
-            webhook.url,
-            "task.created",
-            {
-                "task_id": task.id,
-                "title": task.title,
-                "created_by": current_user.name,
-                "workspace_id": workspace_id,
-            },
-        )
-     
-    if membership:
-        result = await db.execute(
-            select(Webhook).where(
-                Webhook.workspace_id == workspace_id,
-                Webhook.is_active == True,
+    for webhook in active_webhooks:
+        if "task.created" not in webhook.events:
+            continue
+        outbox_events.append(
+            OutboxEvent(
+                kind="webhook",
+                payload={
+                    "url": webhook.url,
+                    "event": "task.created",
+                    "payload": {
+                        "task_id": task.id,
+                        "title": task.title,
+                        "created_by": current_user.name,
+                        "workspace_id": workspace_id,
+                    },
+                },
             )
         )
 
-        webhooks = result.scalars().all()
+    if membership:
+        for webhook in active_webhooks:
+            if "task.assigned" not in webhook.events:
+                continue
+            outbox_events.append(
+                OutboxEvent(
+                    kind="webhook",
+                    payload={
+                        "url": webhook.url,
+                        "event": "task.assigned",
+                        "payload": {
+                            "task_id": task.id,
+                            "title": task.title,
+                            "assigned_to": member.name,
+                            "assigned_to_id": membership.id,
+                            "workspace_id": workspace_id,
+                        },
+                    },
+                )
+            )
 
-        webhooks = [
-            webhook for webhook in webhooks
-            if "task.assigned" in webhook.events
-        ]
-
-        for webhook in webhooks:
-            await queue.redis_pool.enqueue_job(
-                "send_webhook",
-                webhook.url,
-                "task.assigned",
-                {
-                    "task_id": task.id,
-                    "title": task.title,
-                    "assigned_to": member.name,
-                    "assigned_to_id": membership.id,
-                    "workspace_id": workspace_id,
+        outbox_events.append(
+            OutboxEvent(
+                kind="assignment_email",
+                payload={
+                    "email": "mairafaisal55@gmail.com",
+                    "task_title": task.title,
                 },
-            )   
-    
-        await queue.redis_pool.enqueue_job(                   #Resend Email
-            "send_assignment_email",
-            "mairafaisal55@gmail.com",#member.email -> needed a resend domain here :)
-            task.title,
+            )
         )
+
+    db.add_all(outbox_events)
+    await db.commit()
+
+    for event in outbox_events:
+        await queue.enqueue_outbox_event(event.id)
 
     await db.refresh(task)
 

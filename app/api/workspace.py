@@ -1,3 +1,6 @@
+import json
+import logging
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -16,10 +19,11 @@ from app.schemas.membership import MemberShipResponse, MemberShipDetail
 from app.models.membership import MemberShip, UserRole, Status
 from app.api.deps import get_current_user
 from app.models.user import User
-import json
 from app.core.redis import redis_client
+from redis.exceptions import RedisError
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.post("/", response_model=WorkSpaceResponse, status_code=status.HTTP_201_CREATED)
@@ -109,20 +113,33 @@ async def add_members(
 
     member = result.scalar_one_or_none()
 
-    if member:
+    if member and member.status == Status.ACTIVE:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="Member already exist!"
         )
-    membership = MemberShip(
-        user_id=email.id,
-        workspace_id=workspace.id,
-        role=UserRole.MEMBER,
-        status=Status.ACTIVE,
-    )
 
-    db.add(membership)
+    if member:
+        membership = member
+        membership.role = UserRole.MEMBER
+        membership.status = Status.ACTIVE
+    else:
+        membership = MemberShip(
+            user_id=email.id,
+            workspace_id=workspace.id,
+            role=UserRole.MEMBER,
+            status=Status.ACTIVE,
+        )
+        db.add(membership)
+
     await db.commit()
-    await redis_client.delete("memberships")
+    try:
+        await redis_client.delete(f"memberships:{workspace_id}")
+    except RedisError:
+        logger.warning(
+            "Could not invalidate cached memberships for workspace %s",
+            workspace_id,
+            exc_info=True,
+        )
     await db.refresh(membership)
 
     return membership
@@ -138,18 +155,15 @@ async def get_members(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    cached_products = await redis_client.get("memberships")
-
-    if cached_products:
-        return json.loads(cached_products)
-
-    result = await db.execute(select(WorkSpace).where(WorkSpace.id == workspace_id))
-
+    result = await db.execute(
+        select(WorkSpace).where(WorkSpace.id == workspace_id)
+    )
     workspace = result.scalar_one_or_none()
 
     if not workspace:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Workspace not Found!"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workspace not Found!",
         )
 
     result = await db.execute(
@@ -159,30 +173,45 @@ async def get_members(
             MemberShip.status == Status.ACTIVE,
         )
     )
-
     role = result.scalar_one_or_none()
 
     if not role:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not admin")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a workspace member",
+        )
+
+    cache_key = f"memberships:{workspace_id}"
+
+    try:
+        cached_members = await redis_client.get(cache_key)
+        if cached_members:
+            return json.loads(cached_members)
+    except RedisError:
+        logger.warning(
+            "Could not read cached memberships for workspace %s",
+            workspace_id,
+            exc_info=True,
+        )
 
     result = await db.execute(
         select(MemberShip).where(
-            MemberShip.workspace_id == workspace_id, MemberShip.status == Status.ACTIVE
+            MemberShip.workspace_id == workspace_id,
+            MemberShip.status == Status.ACTIVE,
         )
     )
-
     members = result.scalars().all()
 
     all_members = []
-    for member in members:
-        result = await db.execute(select(User).where(User.id == member.user_id))
 
+    for member in members:
+        result = await db.execute(
+            select(User).where(User.id == member.user_id)
+        )
         user = result.scalar_one_or_none()
 
         if user is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Not Found "
-            )
+            continue
 
         membership = MemberShipDetail(
             id=member.id,
@@ -194,12 +223,23 @@ async def get_members(
             status=member.status,
             created_at=member.created_at,
         )
-        all_members.append(membership.model_dump(mode="json"))
-    await redis_client.set(
-        f"memberships:{workspace_id}", json.dumps(all_members), ex=300
-    )
-    return all_members
 
+        all_members.append(membership.model_dump(mode="json"))
+
+    try:
+        await redis_client.set(
+            cache_key,
+            json.dumps(all_members),
+            ex=300,
+        )
+    except RedisError:
+        logger.warning(
+            "Could not cache memberships for workspace %s",
+            workspace_id,
+            exc_info=True,
+        )
+
+    return all_members
 
 @router.delete("/{workspace_id}/members/{user_id}")
 async def remove_members(
@@ -253,7 +293,14 @@ async def remove_members(
     member.status = Status.REMOVED
 
     await db.commit()
-    await redis_client.delete("memberships")
+    try:
+        await redis_client.delete(f"memberships:{workspace_id}")
+    except RedisError:
+        logger.warning(
+            "Could not invalidate cached memberships for workspace %s",
+            workspace_id,
+            exc_info=True,
+        )
     await db.refresh(member)
 
     return {"message": "Member removed successfully"}
@@ -290,6 +337,13 @@ async def delete_workspace(
 
     await db.delete(workspace)
     await db.commit()
-    await redis_client.delete("memberships")
+    try:
+        await redis_client.delete(f"memberships:{workspace_id}")
+    except RedisError:
+        logger.warning(
+            "Could not invalidate cached memberships for workspace %s",
+            workspace_id,
+            exc_info=True,
+        )
 
     return {"message": "Workspace removed successfully"}

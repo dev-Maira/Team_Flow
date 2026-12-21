@@ -196,6 +196,50 @@ async def test_members_after_removal(client, register_admin_email, register_emai
     )
     assert response.status_code == 403
 
+
+@pytest.mark.asyncio
+async def test_removed_member_can_be_reinvited_without_duplicate(
+    client, register_admin_email, register_email
+):
+    workspace = await client.post(
+        "/workspace/",
+        json={"name": "Reinvite workspace"},
+        headers={"Authorization": f"Bearer {register_admin_email['token']}"},
+    )
+    assert workspace.status_code == 201
+    workspace_id = workspace.json()["id"]
+    admin_headers = {"Authorization": f"Bearer {register_admin_email['token']}"}
+
+    original = await client.post(
+        f"/workspace/{workspace_id}/members",
+        json={"email": register_email["email"]},
+        headers=admin_headers,
+    )
+    assert original.status_code == 201
+
+    removed = await client.delete(
+        f"/workspace/{workspace_id}/members/{original.json()['user_id']}",
+        headers=admin_headers,
+    )
+    assert removed.status_code == 200
+
+    reinvited = await client.post(
+        f"/workspace/{workspace_id}/members",
+        json={"email": register_email["email"]},
+        headers=admin_headers,
+    )
+    assert reinvited.status_code == 201
+    assert reinvited.json()["id"] == original.json()["id"]
+    assert reinvited.json()["status"] == "active"
+    assert reinvited.json()["role"] == "member"
+
+    members = await client.get(
+        f"/workspace/{workspace_id}/members",
+        headers=admin_headers,
+    )
+    assert members.status_code == 200
+    assert sum(member["email"] == register_email["email"] for member in members.json()) == 1
+
 @pytest.mark.asyncio
 async def test_remove_workspace(client, register_admin_email):
     response = await client.post(

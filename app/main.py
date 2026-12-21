@@ -2,7 +2,8 @@ from fastapi import FastAPI
 from app.api import auth,workspace,task,notification,webhook
 from contextlib import asynccontextmanager
 from app.core.queue import connect_queue, close_queue
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -19,3 +20,6 @@ app.include_router(workspace.router, prefix="/workspace", tags=["WorkSpace"])
 app.include_router(task.router, prefix="/task", tags=["Task"])
 app.include_router(notification.router, prefix="/notification", tags=["Notification"])
 app.include_router(webhook.router, prefix="/webhook", tags=["Webhook"])
+
+# Serve the lightweight browser UI on the API origin.
+app.mount("/ui", StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="ui")
