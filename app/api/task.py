@@ -74,6 +74,8 @@ async def create_task(
 
     task = Task(
         title=task_data.title,
+        description=task_data.description,
+        due_date=task_data.due_date,
         assigned_to_id=task_data.assigned_to_id,
         status=TaskStatus.TODO,
         created_by_id=current_user.id,
@@ -170,6 +172,8 @@ async def create_task(
         assigned_to_id=task.assigned_to_id,
         assignee_name=member.name if member else None,
         title=task.title,
+        description=task.description,
+        due_date=task.due_date,
         status=task.status,
         created_at=task.created_at,
     )
@@ -237,6 +241,8 @@ async def get_task(
             assigned_to_id=task.assigned_to_id,
             assignee_name=assignee,
             title=task.title,
+            description=task.description,
+            due_date=task.due_date,
             status=task.status,
             created_at=task.created_at,
         )
@@ -301,8 +307,24 @@ async def update_task(
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
+    assignee_changed = task.assigned_to_id != task_data.assigned_to_id
     task.assigned_to_id = task_data.assigned_to_id
     task.title = task_data.title
+    if "description" in task_data.model_fields_set:
+        task.description = task_data.description
+    if "due_date" in task_data.model_fields_set:
+        task.due_date = task_data.due_date
+
+    if assignee_changed and membership:
+        db.add(
+            Notification(
+                user_id=membership.user_id,
+                task_id=task.id,
+                workspace_id=workspace_id,
+                message=f"You have been assigned a task: {task.title}",
+                is_read=False,
+            )
+        )
 
     await db.commit()
     await db.refresh(task)
@@ -319,6 +341,8 @@ async def update_task(
         assigned_to_id=task.assigned_to_id,
         assignee_name=member.name if member else None,
         title=task.title,
+        description=task.description,
+        due_date=task.due_date,
         status=task.status,
         created_at=task.created_at,
     )
@@ -360,6 +384,21 @@ async def update_task_status(
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
+    if membership.role != UserRole.ADMIN:
+        assigned_membership_result = await db.execute(
+            select(MemberShip.id).where(
+                MemberShip.id == task.assigned_to_id,
+                MemberShip.user_id == current_user.id,
+                MemberShip.workspace_id == workspace_id,
+                MemberShip.status == Status.ACTIVE,
+            )
+        )
+        if assigned_membership_result.scalar_one_or_none() is None:
+            raise HTTPException(
+                status_code=403,
+                detail="Members can only change the status of tasks assigned to them.",
+            )
+
     task.status = task_data.status
 
     await db.commit()
@@ -397,6 +436,8 @@ async def update_task_status(
         assigned_to_id=task.assigned_to_id,
         assignee_name=assignee_name,
         title=task.title,
+        description=task.description,
+        due_date=task.due_date,
         status=task.status,
         created_at=task.created_at,
     )

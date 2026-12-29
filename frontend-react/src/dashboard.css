@@ -1,0 +1,90 @@
+.dashboard-site {
+  min-height: 100vh; display: grid; grid-template-columns: 240px minmax(0, 1fr);
+  background: radial-gradient(ellipse at 85% 5%, #172344, transparent 38%), #080b13;
+}
+.dashboard-sidebar {
+  display: flex; flex-direction: column; gap: 28px; padding: 26px 18px;
+  background: #101827d9; border-right: 1px solid #28354d;
+}
+.dashboard-sidebar .login-brand { padding: 0 5px; }
+.dashboard-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #81e7f4; background: linear-gradient(135deg, #234b65, #44316b); }
+.dashboard-nav { display: grid; gap: 6px; }
+.dashboard-nav a {
+  display: flex; align-items: center; gap: 11px; padding: 12px;
+  border: 1px solid transparent; border-radius: 10px; color: #aab8d0; font-size: 14px;
+  font-weight: 550; transition: color .18s, background .18s, border-color .18s;
+}
+.dashboard-nav a:hover, .dashboard-nav a.current { color: #eaf3ff; background: #23324e; border-color: #3b5079; }
+.dashboard-nav a.current svg { color: #6ae1ec; }
+.dashboard-logout {
+  margin-top: auto; padding: 10px 12px; border: 1px solid #34445e;
+  border-radius: 9px; color: #c6d3e8; background: #192439;
+}
+.dashboard-main { min-width: 0; padding: 0 clamp(20px, 4vw, 64px) 48px; }
+.dashboard-header {
+  min-height: 78px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  color: #a1afc7; font-size: 14px; border-bottom: 1px solid #28354d;
+}
+.dashboard-user-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px;
+  min-width: 0; max-width: min(45%, 320px); color: #dceaff; background: #1b2940;
+  border: 1px solid #344a69; border-radius: 22px; overflow-wrap: anywhere;
+}
+.dashboard-user-chip svg { flex: none; }
+.dashboard-welcome { padding: clamp(30px, 5vw, 70px) 0 30px; }
+.dashboard-welcome h1 { font-size: clamp(34px, 5vw, 64px); line-height: 1.05; font-weight: 750; letter-spacing: -.065em; margin: 12px 0 8px; }
+.dashboard-welcome p, .dashboard-panel p { color: #aab6cb; line-height: 1.6; }
+.dashboard-panels { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(230px, .8fr); gap: 18px; align-items: start; }
+.dashboard-panel {
+  padding: clamp(19px, 2.4vw, 32px); border: 1px solid #344663; border-radius: 18px;
+  background: linear-gradient(145deg, #1b2940d9, #101827e8);
+  box-shadow: 0 18px 45px #0003, inset 0 1px 0 #ffffff08;
+}
+.dashboard-panel-title { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.dashboard-panel-title h2 { font-size: 23px; font-weight: 700; letter-spacing: -.04em; }
+.dashboard-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; color: #80e6ee; background: #234356; }
+.dashboard-icon.violet { color: #c4a9ff; background: #362b55; }
+.dashboard-empty { margin-top: 18px; padding: 16px; border: 1px dashed #435573; border-radius: 12px; }
+.dashboard-empty p { margin: 5px 0 0; font-size: 14px; }
+.dashboard-details { margin: 16px 0 0; overflow-wrap: anywhere; }
+.dashboard-details dt { color: #93a4be; font-size: 12px; margin-top: 12px; }
+.dashboard-details dd { color: #e4edff; margin: 3px 0 0; }
+@media (max-width: 850px) {
+  .dashboard-site { grid-template-columns: 1fr; }
+  .dashboard-sidebar { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px clamp(18px, 4vw, 40px); border-right: 0; border-bottom: 1px solid #28354d; }
+  .dashboard-nav { display: flex; flex-wrap: wrap; gap: 4px; order: 3; width: 100%; }
+  .dashboard-nav a { padding: 8px; }
+  .dashboard-logout { margin: 0 0 0 auto; }
+}
+@media (max-width: 640px) {
+  .dashboard-panels { grid-template-columns: 1fr; }
+  .dashboard-main { padding-right: 18px; padding-left: 18px; }
+  .dashboard-header { min-height: 60px; flex-wrap: wrap; padding: 10px 0; font-size: 13px; }
+  .dashboard-user-chip { max-width: 58%; padding: 6px 9px; font-size: 12px; }
+  .dashboard-welcome { padding: 34px 0 24px; }
+  .dashboard-welcome h1 { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .dashboard-sidebar { padding-right: 14px; padding-left: 14px; }
+  .dashboard-nav { justify-content: space-between; }
+  .dashboard-nav a { gap: 7px; padding: 8px 6px; font-size: 12px; }
+  .dashboard-main { padding-right: 14px; padding-left: 14px; }
+}
+
+.dashboard-nav .nav-unread-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid #367ba0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #153d59, #342759);
+  color: #aaf3ff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

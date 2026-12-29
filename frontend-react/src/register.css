@@ -1,0 +1,36 @@
+.register-main { padding: 30px 0; }
+.register-fields, .register-field { display: grid; }
+.register-fields { gap: 15px; }
+.register-field { gap: 6px; }
+.register-field label { color: #dce6fa; font-size: 14px; font-weight: 600; }
+.register-input-wrap { position: relative; }
+.register-input-wrap input {
+  width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid #3b4b67; border-radius: 10px;
+  background: #101827b8; color: #f3f5fc; font: inherit; transition: border-color .18s, background .18s;
+}
+.register-input-wrap:has(.register-toggle) input { padding-right: 68px; }
+.register-input-wrap input::placeholder { color: #8491a9; }
+.register-input-wrap input:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; border-color: #67e8f9; background: #111e31; }
+.register-input-wrap input[aria-invalid="true"] { border-color: #fb8296; }
+.register-toggle {
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  min-height: 34px; padding: 5px 8px; border: 0; border-radius: 6px; color: #a9c9ff; background: transparent; font-size: 13px;
+}
+.register-toggle:hover { background: #293854; color: #fff; }
+.register-error { color: #ff9bab; font-size: 13px; }
+.register-submit {
+  display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; margin-top: 3px;
+  border: 1px solid #8985f4; padding: 12px 14px; border-radius: 11px; color: white; font-weight: 700;
+  background: linear-gradient(115deg, #9555c7, #5268cc 53%, #238fae);
+  box-shadow: 0 7px 20px #5268cc2e; transition: filter .18s, transform .18s, box-shadow .18s;
+}
+.register-submit:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 10px 24px #5268cc45; }
+.register-submit:disabled { opacity: .68; cursor: progress; }
+.login-card .register-login { margin: 18px 0 0; font-size: 14px; }
+.register-login a { color: #91c9ff; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.register-login a:hover { color: #b8f1ff; }
+.register-login a:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; border-radius: 2px; }
+.login-card .register-status { margin: 0; color: #95e4d4; font-size: 14px; }
+@media (max-width: 760px) {
+  .register-main { padding: 22px 0; }
+}

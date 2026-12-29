@@ -35,6 +35,8 @@ TestSessionLocal = async_sessionmaker(
 
 @pytest_asyncio.fixture
 async def client():
+    if test_engine.url.database != TEST_DATABASE_NAME:
+        raise RuntimeError("Refusing to use a database other than team_test")
 
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

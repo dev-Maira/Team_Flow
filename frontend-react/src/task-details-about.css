@@ -1,0 +1,27 @@
+
+/* The title link covers the card while interactive controls remain usable. */
+.task-card { position: relative; }
+.task-card-link { color: inherit; text-decoration: none; }
+.task-card-link::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+.task-card-link:focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; }
+.task-card .task-description button, .task-card .task-status-select, .task-card .task-actions { position: relative; z-index: 1; }
+.task-detail-nav { margin: 28px 0 18px; }
+.task-detail-panel { display: grid; gap: 20px; max-width: 920px; overflow-wrap: anywhere; }
+.task-detail-panel h1 { font-size: clamp(30px, 4.5vw, 52px); line-height: 1.1; letter-spacing: -.05em; }
+.task-detail-panel > .task-status, .task-detail-panel > .workspace-primary { justify-self: start; }
+.task-detail-description { border-top: 1px solid #344663; padding-top: 18px; }
+.task-detail-description h2, .about-section h2 { font-size: 23px; letter-spacing: -.035em; margin-bottom: 8px; }
+.task-detail-description p { white-space: pre-wrap; }
+.task-detail-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px; margin: 0; }
+.task-detail-meta div { padding: 13px; border-radius: 12px; background: #18263b; border: 1px solid #344663; }
+.task-detail-meta dt { color: #a8b8cf; font-size: 13px; }
+.task-detail-meta dd { margin: 4px 0 0; color: #eef5ff; font-weight: 600; }
+.about-page { max-width: 1050px; margin: 0 auto; }
+.about-intro { padding: clamp(32px, 5vw, 70px) 0 28px; }
+.about-intro h1 { font-size: clamp(38px, 5.5vw, 68px); letter-spacing: -.065em; line-height: 1.1; margin: 12px 0; }
+.about-intro h1 em { font-style: normal; background: linear-gradient(105deg, #35baf5, #a477ff); background-clip: text; -webkit-text-fill-color: transparent; }
+.about-intro p, .about-section p { color: #b8c8df; line-height: 1.75; max-width: 75ch; }
+.about-sections { display: grid; gap: 16px; }
+.about-section { border-left: 3px solid #508ee2; }
+.about-section:nth-child(even) { border-left-color: #9a79ed; }
+.about-credit { padding: 25px 0 4px; color: #a3c9ed; font-weight: 650; }

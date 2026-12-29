@@ -1,0 +1,61 @@
+.account-heading h1 em { font-style: normal; background: linear-gradient(105deg, #319eff, #8972ff, #b16aff); background-clip: text; -webkit-text-fill-color: transparent; }
+.account-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(270px, .8fr); gap: 18px; align-items: start; }
+.account-section { min-width: 0; background: linear-gradient(145deg, #1c2b43e8, #101827ed); }
+.account-identity { display: flex; align-items: center; gap: 15px; margin: 18px 0; overflow-wrap: anywhere; }
+.account-identity strong { color: #eef5ff; font-size: 18px; }
+.account-identity p { margin: 2px 0 0; }
+.tf-avatar { display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 22%; overflow: hidden; }
+.tf-avatar svg { width: 100%; height: 100%; display: block; }
+.tf-avatar--initials { background: linear-gradient(135deg, #18b9d5, #5274ff, #9657f1); color: white; font-weight: 700; }
+.account-avatar-preview { width: 64px; height: 64px; box-shadow: 0 0 24px #527cff45; }
+.dashboard-user-chip .tf-avatar { width: 27px; height: 27px; font-size: 11px; }
+.account-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; overflow-wrap: anywhere; }
+.account-fields div { border-top: 1px solid #344663; padding-top: 10px; }
+.account-fields dt { color: #93a4be; font-size: 12px; }
+.account-fields dd { color: #e4edff; margin: 3px 0 0; }
+.account-note { color: #aab6cb; font-size: 14px; }
+.account-avatar-fieldset, .account-theme-fieldset { min-width: 0; border: 0; padding: 0; margin: 16px 0 0; }
+.account-avatar-fieldset legend, .account-theme-fieldset legend, .account-notification-field > span { color: #d9e7fc; font-weight: 650; font-size: 15px; }
+.account-avatar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 9px; margin: 14px 0; }
+.avatar-option { display: grid; justify-items: center; gap: 6px; padding: 9px 4px; border: 1px solid #344663; border-radius: 12px; background: #111d30aa; color: #b8c9e3; font-size: 12px; transition: border-color .2s, background .2s, box-shadow .2s, transform .2s; }
+.avatar-option:hover, .theme-option:hover { border-color: #638bc2; background: #20334e; }
+.avatar-option[aria-pressed="true"], .theme-option:has(input:checked) { border-color: #65d9ef; background: #1b354b; box-shadow: 0 0 15px #4cc9ed35, inset 0 0 0 1px #65d9ef50; color: #e1faff; }
+.avatar-option[aria-pressed="true"] .tf-avatar { box-shadow: 0 0 0 2px #65d9ef, 0 0 12px #65d9ef70; }
+.account-form { display: grid; gap: 14px; }
+.account-theme-grid { display: grid; gap: 9px; margin-top: 9px; }
+.theme-option { position: relative; display: flex; align-items: center; gap: 11px; padding: 10px; border: 1px solid #344663; border-radius: 12px; background: #111d30aa; cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s; }
+.theme-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-option:focus-within { outline: 2px solid #80e6ee; outline-offset: 2px; }
+.theme-option strong, .theme-option small { display: block; }
+.theme-option small { color: #aab6cb; font-size: 12px; }
+.theme-swatch { width: 42px; height: 38px; flex: none; border: 1px solid #ffffff28; border-radius: 9px; }
+.theme-swatch--navy { background: linear-gradient(135deg, #102343, #2e74e7); }
+.theme-swatch--midnight { background: linear-gradient(135deg, #251633, #8956ce); }
+.theme-swatch--aurora { background: linear-gradient(135deg, #11c8d3, #477def 52%, #a25cf0); }
+.theme-check { margin-left: auto; color: #80e6ee; font-weight: 700; }
+.account-notification-field { display: grid; gap: 7px; }
+.account-select { border: 1px solid #405778; border-radius: 11px; background: #111c30dd; color: #dceaff; }
+.account-select summary { display: flex; align-items: center; gap: 9px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.account-select summary::-webkit-details-marker { display: none; }
+.account-select summary svg { color: #86dcec; flex: none; }
+.account-select summary span { margin-left: auto; color: #9db5d7; }
+.account-select[open] summary { border-bottom: 1px solid #344663; }
+.account-select-menu { display: grid; gap: 3px; padding: 5px; }
+.account-select-menu button { display: flex; justify-content: space-between; text-align: left; padding: 9px; border-radius: 7px; color: #b5c5dd; transition: background .18s, color .18s; }
+.account-select-menu button:hover, .account-select-menu button[aria-pressed="true"] { color: #bff5ff; background: #244459; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.account-success { color: #a5f0dc !important; }
+.account-error { color: #ffc0cb !important; }
+.account-about { grid-column: 1 / -1; }
+.account-about > p { margin: 8px 0; max-width: 78ch; }
+.account-about-signoff { color: #a9dfff !important; font-weight: 650; }
+:root[data-teamflow-theme="midnight"] .dashboard-site { background: radial-gradient(ellipse at 85% 5%, #292044, transparent 40%), #090a13; }
+:root[data-teamflow-theme="midnight"] .dashboard-sidebar { background: #171529e8; }
+:root[data-teamflow-theme="midnight"] .dashboard-panel { background: linear-gradient(145deg, #25213be8, #141526ed); border-color: #433a60; }
+:root[data-teamflow-theme="aurora"] .dashboard-site { background: radial-gradient(ellipse at 80% 0%, #124251 0%, transparent 38%), radial-gradient(ellipse at 15% 60%, #28204a 0%, transparent 35%), #080e1b; }
+:root[data-teamflow-theme="aurora"] .dashboard-sidebar { background: linear-gradient(180deg, #102b39ed, #201a38ed); border-color: #315367; }
+:root[data-teamflow-theme="aurora"] .dashboard-panel { background: linear-gradient(140deg, #173541e8, #21213de8); border-color: #356074; }
+:root[data-teamflow-theme="aurora"] .dashboard-nav a.current { background: linear-gradient(110deg, #174a59, #40316c); border-color: #47859c; }
+@media (max-width: 1050px) { .account-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 500px) { .account-fields { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .avatar-option, .theme-option, .account-select-menu button { transition: none; } }

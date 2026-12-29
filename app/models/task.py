@@ -1,4 +1,4 @@
-from sqlalchemy import DateTime, func, Integer, String,ForeignKey,UniqueConstraint
+from sqlalchemy import Date, DateTime, func, Integer, String, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column,relationship
 from app.db.base import Base
 import datetime
@@ -18,6 +18,7 @@ class TaskStatus(PyEnum):
     COMPLETED = "completed"
 
 
+
 class Task(Base):
     __tablename__ = "tasks"
 
@@ -26,7 +27,10 @@ class Task(Base):
     workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id",ondelete="CASCADE"),nullable=False)
     assigned_to_id: Mapped[int | None] = mapped_column(ForeignKey("memberships.id", ondelete="SET NULL"),nullable=True)
     title: Mapped[str] = mapped_column(String,nullable=False)
-    status: Mapped[TaskStatus] = mapped_column(SQLAlchemyEnum(TaskStatus),default=TaskStatus.TODO,nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    due_date: Mapped[datetime.date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[TaskStatus] = mapped_column(
+    SQLAlchemyEnum(TaskStatus,values_callable=lambda enum_cls: [member.value for member in enum_cls]),default=TaskStatus.TODO,nullable=False)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped["User"] = relationship(back_populates="task")                

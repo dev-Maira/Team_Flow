@@ -61,6 +61,23 @@ async def create_workspace(
         )
 
 
+@router.get("/", response_model=list[WorkSpaceResponse], status_code=status.HTTP_200_OK)
+async def list_workspaces(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(WorkSpace)
+        .join(MemberShip, MemberShip.workspace_id == WorkSpace.id)
+        .where(
+            MemberShip.user_id == current_user.id,
+            MemberShip.status == Status.ACTIVE,
+        )
+        .order_by(WorkSpace.created_at.desc(), WorkSpace.id.desc())
+    )
+    return result.scalars().all()
+
+
 @router.post(
     "/{workspace_id}/members",
     response_model=MemberShipResponse,

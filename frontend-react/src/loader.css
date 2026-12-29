@@ -1,0 +1,37 @@
+.tf-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 150px;
+  padding: 20px;
+  color: #afbdd8;
+  text-align: center;
+}
+
+.tf-loader--page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.tf-loader__mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  animation: tf-loader-float 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px #468dff65);
+}
+
+.tf-loader__mark svg { width: 46px; height: 46px; }
+.tf-loader__label { font-size: .875rem; font-weight: 500; letter-spacing: .02em; }
+
+@keyframes tf-loader-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-loader__mark { animation: none; }
+}

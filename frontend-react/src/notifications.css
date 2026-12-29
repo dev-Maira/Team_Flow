@@ -1,0 +1,27 @@
+.notifications-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.notifications-panel { display: grid; gap: 16px; }
+.notifications-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.notifications-filters { display: flex; gap: 5px; padding: 4px; border: 1px solid #344663; border-radius: 12px; background: #131e30; }
+.notifications-filters button { padding: 8px 13px; border: 1px solid transparent; border-radius: 8px; color: #aabbd5; font-size: 14px; }
+.notifications-filters button[aria-pressed="true"] { color: #dffaff; background: #244459; border-color: #38647c; }
+.notifications-filters button:focus-visible { outline: 2px solid #80e6ee; outline-offset: 2px; }
+.notifications-count, .notification-read-state { padding: 5px 10px; border-radius: 20px; color: #a5e8f3; background: #1d3549; font-size: 12px; font-weight: 650; }
+.notifications-list { display: grid; gap: 12px; }
+.notification-card { display: flex; align-items: flex-start; gap: 15px; min-width: 0; transition: border-color .2s, box-shadow .2s; }
+.notification-card > .dashboard-icon { flex: none; }
+.notification-card--unread { border-color: #407a9e; background: linear-gradient(135deg, #1d334ce8, #171e37f0); }
+.notification-card:hover { border-color: #5776a8; box-shadow: 0 16px 36px #0004, 0 0 18px #527cff20; }
+.notification-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notification-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; color: #9fb6d5; font-size: 13px; font-weight: 600; }
+.notification-content p { margin: 8px 0 4px; color: #e3edff; }
+.notification-content time { color: #93a4be; font-size: 12px; }
+.notification-card:not(.notification-card--unread) .notification-read-state { color: #aab6cb; background: #26334a; }
+.notifications-empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: clamp(25px, 5vw, 60px); }
+.notifications-empty h2 { font-size: 22px; font-weight: 700; }
+.notifications-error { color: #ffc0cb; padding: 12px; border: 1px solid #784258; background: #3b2434; border-radius: 10px; }
+@media (max-width: 600px) {
+  .notification-card { flex-wrap: wrap; gap: 10px; }
+  .notification-content { flex-basis: calc(100% - 55px); }
+  .notification-card > button { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .notification-card { transition: none; } }
