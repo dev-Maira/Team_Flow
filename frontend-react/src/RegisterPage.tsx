@@ -49,7 +49,7 @@ async function submit(event: FormEvent<HTMLFormElement>) {
   setServerError('')
 
   try {
-    const response = await fetch('/auth/register', {
+    const response = await fetch('https://teamflow-production-0c0f1cab.up.railway.app/auth/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
