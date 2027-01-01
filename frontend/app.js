@@ -28,8 +28,9 @@ async function api(path, options = {}) {
     body = JSON.stringify(body);
   }
   let response;
+  const apiBaseUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
   try {
-    response = await fetch(path, { ...options, headers, body });
+    response = await fetch(`${apiBaseUrl}${path}`, { ...options, headers, body });
   } catch {
     throw new Error("Cannot reach TeamFlow. Check that the API is running.");
   }
