@@ -17,8 +17,9 @@ app = FastAPI(lifespan=lifespan,title="TeamFlow")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://team-flow-euchk1viv-mairafaisal55-2685s-projects.vercel.app",
-    ],
+    "https://team-flow-five-murex.vercel.app",
+    "https://team-flow-euchk1viv-mairafaisal55-2685s-projects.vercel.app",
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
