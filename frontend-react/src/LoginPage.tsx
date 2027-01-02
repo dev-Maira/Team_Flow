@@ -59,7 +59,7 @@ export function LoginPage() {
       return
     }
 
-    fetch('/auth/me', {
+    fetch(`${import.meta.env.VITE_API_URL || ''}/auth/me`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(async (response) => {
