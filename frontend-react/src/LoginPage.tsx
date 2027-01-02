@@ -192,7 +192,7 @@ export function LoginPage() {
 
       sessionStorage.setItem('teamflow.token', result.access_token)
 
-      const userResponse = await fetch('/auth/me', {
+      const userResponse = await fetch(`${import.meta.env.VITE_API_URL || ''}/auth/me`, {
         headers: {
           Authorization: `Bearer ${result.access_token}`,
         },
