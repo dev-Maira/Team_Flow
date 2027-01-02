@@ -28,7 +28,7 @@ async function api(path, options = {}) {
     body = JSON.stringify(body);
   }
   let response;
-  const apiBaseUrl = "https://teamflow-production-0c0f1cab.up.railway.app";
+  const apiBaseUrl = import.meta.env.VITE_API_URL || "";
   try {
     response = await fetch(`${apiBaseUrl}${path}`, { ...options, headers, body });
   } catch {
