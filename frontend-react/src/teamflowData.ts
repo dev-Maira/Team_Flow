@@ -1,4 +1,5 @@
 import type { Workspace } from './WorkspacesPage'
+import { apiFetch } from './api'
 
 export type DashboardSummary = {
   total_workspaces: number
@@ -16,7 +17,7 @@ function read<T>(path: string): Promise<T> {
   if (!token) return Promise.reject(new Error('Your session has expired. Please log in again.'))
   const existing = pending.get(path)
   if (existing?.token === token) return existing.request as Promise<T>
-  const request = fetch(path, { headers: { Authorization: `Bearer ${token}` } })
+  const request = apiFetch(path, { headers: { Authorization: `Bearer ${token}` } })
     .then(async response => {
       if (!response.ok) throw new Error('Could not load the requested information. Please try again.')
       return await response.json() as T
@@ -57,7 +58,7 @@ export const loadTasks = (workspaceId: number) => read<Task[]>(taskListPath(work
 async function writeTask(path: string, workspaceId: number, method: string, body?: unknown) {
   const token = sessionStorage.getItem('teamflow.token')
   if (!token) throw new Error('Your session has expired. Please log in again.')
-  const response = await fetch(path, {
+  const response = await apiFetch(path, {
     method,
     headers: { Authorization: 'Bearer ' + token, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -87,7 +88,7 @@ export const listNotifications = () => read<TeamNotification[]>('/notification/'
 export async function markNotificationRead(id: number) {
   const token = sessionStorage.getItem('teamflow.token')
   if (!token) throw new Error('Your session has expired. Please log in again.')
-  const response = await fetch('/notification/notification/' + id + '/read', {
+  const response = await apiFetch('/notification/notification/' + id + '/read', {
     method: 'PATCH', headers: { Authorization: 'Bearer ' + token },
   })
   if (!response.ok) throw new Error('Could not mark the notification as read.')
@@ -102,7 +103,7 @@ async function writeWebhook(workspaceId: number, method: string, id?: number, in
   const token = sessionStorage.getItem('teamflow.token')
   if (!token) throw new Error('Your session has expired. Please log in again.')
   const path = webhookPath(workspaceId)
-  const response = await fetch(path + (id === undefined ? '' : '/' + id), {
+  const response = await apiFetch(path + (id === undefined ? '' : '/' + id), {
     method,
     headers: { Authorization: 'Bearer ' + token, ...(input ? { 'Content-Type': 'application/json' } : {}) },
     body: input ? JSON.stringify(input) : undefined,

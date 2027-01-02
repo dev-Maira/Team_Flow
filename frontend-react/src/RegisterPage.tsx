@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
 import { Mark, WorkspaceArt } from './LoginPage'
+import { apiFetch } from './api'
 import './register.css'
 
 type Field = 'name' | 'email' | 'password' | 'confirm'
@@ -49,7 +50,7 @@ async function submit(event: FormEvent<HTMLFormElement>) {
   setServerError('')
 
   try {
-    const response = await fetch('https://teamflow-production-0c0f1cab.up.railway.app/auth/register', {
+    const response = await apiFetch('/auth/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
