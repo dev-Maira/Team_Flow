@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from app.core.queue import connect_queue, close_queue
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -13,7 +14,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan,title="TeamFlow")
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://team-flow-euchk1viv-mairafaisal55-2685s-projects.vercel.app",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth.router, prefix="/auth", tags=["Auth"])
 app.include_router(workspace.router, prefix="/workspace", tags=["WorkSpace"])
