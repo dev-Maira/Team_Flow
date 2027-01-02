@@ -78,7 +78,7 @@ export function LoginPage() {
       throw new Error('Your session has expired. Please log in again.')
     }
 
-    const response = await fetch('/workspace/', {
+    const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/workspace/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -103,7 +103,7 @@ export function LoginPage() {
     throw new Error('Your session has expired.')
   }
 
-  const response = await fetch(`/workspace/${workspaceId}/members`, {
+  const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/workspace/${workspaceId}/members`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -122,7 +122,7 @@ export function LoginPage() {
     const token = sessionStorage.getItem('teamflow.token')
     if (!token) throw new Error('Your session has expired.')
 
-    const response = await fetch(`/workspace/${workspaceId}/members`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/workspace/${workspaceId}/members`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -141,7 +141,7 @@ export function LoginPage() {
     const token = sessionStorage.getItem('teamflow.token')
     if (!token) throw new Error('Your session has expired.')
 
-    const response = await fetch(`/workspace/${workspaceId}/members/${userId}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/workspace/${workspaceId}/members/${userId}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -156,7 +156,7 @@ export function LoginPage() {
     const token = sessionStorage.getItem('teamflow.token')
     if (!token) throw new Error('Your session has expired.')
 
-    const response = await fetch(`/workspace/${workspaceId}`, {
+    const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/workspace/${workspaceId}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     })
